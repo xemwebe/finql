@@ -40,8 +40,8 @@ CREATE TABLE IF NOT EXISTS stocks (
                       REFERENCES assets(id, asset_class) DEFERRABLE INITIALLY IMMEDIATE
                 );
 
--- Make sure every asset has a row in the table of its asset class.
--- (Copy of asset_integrity.sql)
+-- Referential integrity between assets and the asset class tables.
+-- (Copy of asset_integrity.sql, see there for a description)
 CREATE OR REPLACE FUNCTION check_asset_has_subtype() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -73,23 +73,58 @@ BEGIN
     RETURN NULL;
 END $$;
 
+-- Generic: removes the asset belonging to a deleted subtype row. For TRUNCATE
+-- the asset class is passed as trigger argument.
+CREATE OR REPLACE FUNCTION delete_parent_asset() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'TRUNCATE' THEN
+        DELETE FROM assets WHERE asset_class = TG_ARGV[0];
+    ELSE
+        DELETE FROM assets WHERE id = OLD.id;
+    END IF;
+    RETURN NULL;
+END $$;
+
 DROP TRIGGER IF EXISTS assets_require_subtype ON assets;
 CREATE CONSTRAINT TRIGGER assets_require_subtype
     AFTER INSERT ON assets
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION check_asset_has_subtype();
 
+-- currencies
 DROP TRIGGER IF EXISTS currencies_keep_subtype ON currencies;
 CREATE CONSTRAINT TRIGGER currencies_keep_subtype
-    AFTER DELETE OR UPDATE OF id ON currencies
+    AFTER UPDATE OF id ON currencies
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION check_asset_has_subtype();
 
+DROP TRIGGER IF EXISTS currencies_delete_asset ON currencies;
+CREATE TRIGGER currencies_delete_asset
+    AFTER DELETE ON currencies
+    FOR EACH ROW EXECUTE FUNCTION delete_parent_asset();
+
+DROP TRIGGER IF EXISTS currencies_truncate_asset ON currencies;
+CREATE TRIGGER currencies_truncate_asset
+    AFTER TRUNCATE ON currencies
+    FOR EACH STATEMENT EXECUTE FUNCTION delete_parent_asset('currency');
+
+-- stocks
 DROP TRIGGER IF EXISTS stocks_keep_subtype ON stocks;
 CREATE CONSTRAINT TRIGGER stocks_keep_subtype
-    AFTER DELETE OR UPDATE OF id ON stocks
+    AFTER UPDATE OF id ON stocks
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION check_asset_has_subtype();
+
+DROP TRIGGER IF EXISTS stocks_delete_asset ON stocks;
+CREATE TRIGGER stocks_delete_asset
+    AFTER DELETE ON stocks
+    FOR EACH ROW EXECUTE FUNCTION delete_parent_asset();
+
+DROP TRIGGER IF EXISTS stocks_truncate_asset ON stocks;
+CREATE TRIGGER stocks_truncate_asset
+    AFTER TRUNCATE ON stocks
+    FOR EACH STATEMENT EXECUTE FUNCTION delete_parent_asset('stock');
 
 CREATE TABLE IF NOT EXISTS transactions (
                 id SERIAL PRIMARY KEY,
