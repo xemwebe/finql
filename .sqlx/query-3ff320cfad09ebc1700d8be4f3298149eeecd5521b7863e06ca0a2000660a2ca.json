@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "CREATE TABLE IF NOT EXISTS currencies (\n                    id INTEGER PRIMARY KEY,\n                    asset_class VARCHAR(20) NOT NULL DEFAULT 'currency' CHECK (asset_class = 'currency'),\n                    iso_code CHAR(3) NOT NULL UNIQUE,\n                    rounding_digits INT NOT NULL,\n                    CONSTRAINT currencies_asset_fkey FOREIGN KEY(id, asset_class)\n                        REFERENCES assets(id, asset_class) DEFERRABLE INITIALLY IMMEDIATE\n                )",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "3ff320cfad09ebc1700d8be4f3298149eeecd5521b7863e06ca0a2000660a2ca"
+}

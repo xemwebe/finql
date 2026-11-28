@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DROP FUNCTION IF EXISTS check_asset_has_subtype()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "b6b38a37cfe95288db6ad33c16c7ece2639a4d55d001ef92337a058543513a51"
+}

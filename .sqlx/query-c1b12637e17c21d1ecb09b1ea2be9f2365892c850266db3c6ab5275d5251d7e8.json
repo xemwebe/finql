@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "CREATE TABLE IF NOT EXISTS stocks (\n                  id INTEGER PRIMARY KEY,\n                  asset_class VARCHAR(20) NOT NULL DEFAULT 'stock' CHECK (asset_class = 'stock'),\n                  name TEXT NOT NULL UNIQUE,\n                  wkn CHAR(6) UNIQUE,\n                  isin CHAR(12) UNIQUE,\n                  note TEXT,\n                  CONSTRAINT stocks_asset_fkey FOREIGN KEY(id, asset_class)\n                      REFERENCES assets(id, asset_class) DEFERRABLE INITIALLY IMMEDIATE\n                )",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "c1b12637e17c21d1ecb09b1ea2be9f2365892c850266db3c6ab5275d5251d7e8"
+}

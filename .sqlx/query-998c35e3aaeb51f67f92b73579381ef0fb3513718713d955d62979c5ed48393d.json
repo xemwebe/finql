@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "CREATE TABLE IF NOT EXISTS assets (\n                id SERIAL PRIMARY KEY,\n                asset_class VARCHAR(20) NOT NULL REFERENCES asset_classes(asset_class),\n                UNIQUE (id, asset_class)\n            )",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "998c35e3aaeb51f67f92b73579381ef0fb3513718713d955d62979c5ed48393d"
+}

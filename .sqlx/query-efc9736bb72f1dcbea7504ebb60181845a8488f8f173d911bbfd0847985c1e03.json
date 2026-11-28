@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO asset_classes (asset_class)\n                VALUES ('currency'), ('stock')\n                ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "efc9736bb72f1dcbea7504ebb60181845a8488f8f173d911bbfd0847985c1e03"
+}
