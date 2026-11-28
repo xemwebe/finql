@@ -1,5 +1,4 @@
 drop table account_rights;
-drop table user_settings;
 drop table objects;
 drop table account_transactions;
 drop table accounts;
