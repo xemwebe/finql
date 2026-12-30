@@ -1,7 +1,6 @@
 use crate::datatypes::Transaction;
 use core::default::Default;
 use serde::{Deserialize, Serialize};
-use std::fmt::Display;
 use thiserror::Error;
 use time::{Date, Month, OffsetDateTime};
 
@@ -15,6 +14,8 @@ pub enum PeriodDateError {
     MissingInceptionDate,
     #[error("Try to create invalid date")]
     InvalidDate,
+    #[error("Missing reference date")]
+    MissingReferenceDate,
 }
 
 /// Period start or end date
@@ -23,21 +24,13 @@ pub enum PeriodDate {
     Inception,
     #[default]
     Today,
-    FirstOfMonth,
-    FirstOfYear,
+    FirstOfCurrentMonth,
+    FirstOfCurrentYear,
+    FirstOfMonth(i32, Month),
+    FirstOfYear(i32),
+    LastOfMonth(i32, Month),
+    LastOfYear(i32),
     FixedDate(Date),
-}
-
-impl Display for PeriodDate {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            PeriodDate::Inception => write!(f, "Inception"),
-            PeriodDate::Today => write!(f, "Today"),
-            PeriodDate::FirstOfMonth => write!(f, "FirstOfMonth"),
-            PeriodDate::FirstOfYear => write!(f, "FirstOfYear"),
-            PeriodDate::FixedDate(_) => write!(f, "FixedDate"),
-        }
-    }
 }
 
 impl PeriodDate {
@@ -45,13 +38,41 @@ impl PeriodDate {
         match date_type {
             "Inception" => Ok(PeriodDate::Inception),
             "Today" => Ok(PeriodDate::Today),
-            "FirstOfMonth" => Ok(PeriodDate::FirstOfMonth),
-            "FirstOfYear" => Ok(PeriodDate::FirstOfYear),
+            "FirstOfCurrentMonth" => Ok(PeriodDate::FirstOfCurrentMonth),
+            "FirstOfCurrentYear" => Ok(PeriodDate::FirstOfCurrentYear),
             "FixedDate" => {
                 if let Some(date) = date {
                     Ok(PeriodDate::FixedDate(date))
                 } else {
                     Err(PeriodDateError::MissingFixedDate)
+                }
+            }
+            "FirstOfMonth" => {
+                if let Some(date) = date {
+                    Ok(PeriodDate::FirstOfMonth(date.year(), date.month()))
+                } else {
+                    Err(PeriodDateError::MissingReferenceDate)
+                }
+            }
+            "FirstOfYear" => {
+                if let Some(date) = date {
+                    Ok(PeriodDate::FirstOfYear(date.year()))
+                } else {
+                    Err(PeriodDateError::MissingReferenceDate)
+                }
+            }
+            "LastOfMonth" => {
+                if let Some(date) = date {
+                    Ok(PeriodDate::LastOfMonth(date.year(), date.month()))
+                } else {
+                    Err(PeriodDateError::MissingReferenceDate)
+                }
+            }
+            "LastOfYear" => {
+                if let Some(date) = date {
+                    Ok(PeriodDate::LastOfYear(date.year()))
+                } else {
+                    Err(PeriodDateError::MissingReferenceDate)
                 }
             }
             _ => Err(PeriodDateError::UnknownPeriodDateType),
@@ -61,18 +82,29 @@ impl PeriodDate {
     pub fn date(&self, inception: Option<Date>) -> Result<Date, PeriodDateError> {
         match self {
             PeriodDate::Today => Ok(OffsetDateTime::now_utc().date()),
-            PeriodDate::FirstOfMonth => {
+            PeriodDate::FirstOfCurrentMonth => {
                 let today = OffsetDateTime::now_utc().date();
                 Date::from_calendar_date(today.year(), today.month(), 1)
                     .map_err(|_| PeriodDateError::InvalidDate)
             }
-            PeriodDate::FirstOfYear => {
+            PeriodDate::FirstOfCurrentYear => {
                 let today = OffsetDateTime::now_utc().date();
                 Date::from_calendar_date(today.year(), Month::January, 1)
                     .map_err(|_| PeriodDateError::InvalidDate)
             }
             PeriodDate::FixedDate(date) => Ok(*date),
             PeriodDate::Inception => inception.ok_or(PeriodDateError::MissingInceptionDate),
+            PeriodDate::FirstOfMonth(year, month) => {
+                Date::from_calendar_date(*year, *month, 1).map_err(|_| PeriodDateError::InvalidDate)
+            }
+            PeriodDate::FirstOfYear(year) => Date::from_calendar_date(*year, Month::January, 1)
+                .map_err(|_| PeriodDateError::InvalidDate),
+            PeriodDate::LastOfYear(year) => Date::from_calendar_date(*year, Month::December, 31)
+                .map_err(|_| PeriodDateError::InvalidDate),
+            PeriodDate::LastOfMonth(year, month) => {
+                Date::from_calendar_date(*year, *month, month.length(*year))
+                    .map_err(|_| PeriodDateError::InvalidDate)
+            }
         }
     }
 
