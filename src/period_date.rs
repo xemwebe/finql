@@ -24,6 +24,7 @@ pub enum PeriodDate {
     Inception,
     #[default]
     Today,
+    Latest,
     FirstOfCurrentMonth,
     FirstOfCurrentYear,
     FirstOfMonth(i32, Month),
@@ -38,6 +39,7 @@ impl PeriodDate {
         match date_type {
             "Inception" => Ok(PeriodDate::Inception),
             "Today" => Ok(PeriodDate::Today),
+            "Latest" => Ok(PeriodDate::Latest),
             "FirstOfCurrentMonth" => Ok(PeriodDate::FirstOfCurrentMonth),
             "FirstOfCurrentYear" => Ok(PeriodDate::FirstOfCurrentYear),
             "FixedDate" => {
@@ -79,7 +81,11 @@ impl PeriodDate {
         }
     }
 
-    pub fn date(&self, inception: Option<Date>) -> Result<Date, PeriodDateError> {
+    pub fn date(
+        &self,
+        inception: Option<Date>,
+        latest: Option<Date>,
+    ) -> Result<Date, PeriodDateError> {
         match self {
             PeriodDate::Today => Ok(OffsetDateTime::now_utc().date()),
             PeriodDate::FirstOfCurrentMonth => {
@@ -105,11 +111,12 @@ impl PeriodDate {
                 Date::from_calendar_date(*year, *month, month.length(*year))
                     .map_err(|_| PeriodDateError::InvalidDate)
             }
+            PeriodDate::Latest => Ok(latest.unwrap_or_else(|| OffsetDateTime::now_utc().date())),
         }
     }
 
     pub fn date_from_trades(&self, trades: &[Transaction]) -> Result<Date, PeriodDateError> {
         let inception = trades.iter().map(|t| t.cash_flow.date).min();
-        self.date(inception)
+        self.date(inception, None)
     }
 }
