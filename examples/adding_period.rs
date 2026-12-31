@@ -1,9 +1,6 @@
 use finql::time_period::TimePeriod;
 use time::UtcDateTime;
 
-#[macro_use]
-extern crate text_io;
-
 fn main() {
     let today = UtcDateTime::now().date();
     let quarterly = "3M".parse::<TimePeriod>().unwrap();
@@ -18,7 +15,9 @@ fn main() {
     );
 
     println!("Try it yourself, enter an arbitrary time period:");
-    let input: String = read!("{}\n");
+    let mut input = String::new();
+    std::io::stdin().read_line(&mut input).unwrap();
+    let input = input.trim();
     let period = input.parse::<TimePeriod>().unwrap();
     let future_date = today + period;
     println!("Today plus a time period of {} is {}.", period, future_date);

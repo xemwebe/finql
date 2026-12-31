@@ -199,7 +199,6 @@ async fn main() {
 
     let reinvest_strategy_no_tax_no_fee = ReInvestInSingleStock::new(
         asset_id,
-        ticker_id,
         market.clone(),
         dividends.clone(),
         Default::default(),
@@ -222,13 +221,8 @@ async fn main() {
         fee: StockTransactionFee::new(5.0, Some(30.0), 0.0025),
         tax_rate: 0.25 * 1.07,
     };
-    let reinvest_strategy = ReInvestInSingleStock::new(
-        asset_id,
-        ticker_id,
-        market.clone(),
-        dividends.clone(),
-        costs.clone(),
-    );
+    let reinvest_strategy =
+        ReInvestInSingleStock::new(asset_id, market.clone(), dividends.clone(), costs.clone());
     let reinvest_returns = calc_strategy(
         usd,
         &transactions,
