@@ -111,7 +111,14 @@ impl TimePeriod {
                     .map_err(|_| TimePeriodError::InvalidDate)?
             }
             TimePeriodUnit::Annual => {
-                Date::from_calendar_date(date.year() + self.num, date.month(), date.day())
+                let year = date.year() + self.num;
+                let month = date.month();
+                let mut day = date.day();
+                if day > 28 {
+                    let last_date_of_month = last_day_of_month(year, month as u8);
+                    day = std::cmp::min(day, last_date_of_month);
+                }
+                Date::from_calendar_date(year, month, day)
                     .map_err(|_| TimePeriodError::InvalidDate)?
             }
         })
@@ -524,5 +531,25 @@ mod tests {
         let mut new_end = Date::from_calendar_date(2020, time::Month::June, 16).unwrap();
         new_end -= period_6m;
         assert_eq!(start, new_end);
+    }
+
+    #[test]
+    fn leap_year_check() {
+        let period_1y = TimePeriod::from_str("1Y").unwrap();
+        let start = Date::from_calendar_date(2024, time::Month::February, 29).unwrap();
+        let after = Date::from_calendar_date(2025, time::Month::February, 28).unwrap();
+        let before = Date::from_calendar_date(2023, time::Month::February, 28).unwrap();
+        assert_eq!(start + period_1y, after);
+        assert_eq!(start - period_1y, before);
+        let minus_period_1y = -period_1y;
+        assert_eq!(start + minus_period_1y, before);
+        assert_eq!(start - minus_period_1y, after);
+
+        let period_12m = TimePeriod::from_str("12M").unwrap();
+        assert_eq!(start + period_12m, after);
+        assert_eq!(start - period_12m, before);
+        let minus_period_12m = -period_12m;
+        assert_eq!(start + minus_period_12m, before);
+        assert_eq!(start - minus_period_12m, after);
     }
 }

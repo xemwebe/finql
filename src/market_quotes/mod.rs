@@ -172,7 +172,7 @@ mod tests {
         date_time_helper::make_offset_time, Asset, CurrencyISOCode, QuoteHandler, Stock,
     };
     use crate::postgres::PostgresDB;
-    use rand::Rng;
+    use rand::RngExt;
     use time::Duration;
     struct DummyProvider {}
 

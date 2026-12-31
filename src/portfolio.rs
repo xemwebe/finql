@@ -417,7 +417,6 @@ pub async fn calculate_position_for_period(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::assert_fuzzy_eq;
     use crate::datatypes::QuoteHandler;
     use crate::datatypes::{
         date_time_helper::make_offset_time, Asset, AssetHandler, CashAmount, CashFlow, Currency,
