@@ -51,6 +51,7 @@ pub mod market_quotes;
 pub mod period_date;
 pub mod portfolio;
 pub mod postgres;
+pub mod sqlite;
 pub mod rates;
 pub mod strategy;
 pub mod time_period;

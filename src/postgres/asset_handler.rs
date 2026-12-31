@@ -308,10 +308,12 @@ impl AssetHandler for PostgresDB {
         match row.asset_class.as_str() {
             "currency" => {
                 let mut tx = self.pool.begin().await?;
-                sqlx::query!("DELETE FROM assets WHERE id=$1;", id)
+                // Delete the subtype row first, since the foreign key constraint
+                // to `assets` is only deferrable, but initially immediate.
+                sqlx::query!("DELETE FROM currencies WHERE id=$1;", id)
                     .execute(&mut *tx)
                     .await?;
-                sqlx::query!("DELETE FROM currencies WHERE id=$1;", id)
+                sqlx::query!("DELETE FROM assets WHERE id=$1;", id)
                     .execute(&mut *tx)
                     .await?;
                 tx.commit().await?;
@@ -319,10 +321,12 @@ impl AssetHandler for PostgresDB {
             }
             "stock" => {
                 let mut tx = self.pool.begin().await?;
-                sqlx::query!("DELETE FROM assets WHERE id=$1;", id)
+                // Delete the subtype row first, since the foreign key constraint
+                // to `assets` is only deferrable, but initially immediate.
+                sqlx::query!("DELETE FROM stocks WHERE id=$1;", id)
                     .execute(&mut *tx)
                     .await?;
-                sqlx::query!("DELETE FROM stocks WHERE id=$1;", id)
+                sqlx::query!("DELETE FROM assets WHERE id=$1;", id)
                     .execute(&mut *tx)
                     .await?;
                 tx.commit().await?;
